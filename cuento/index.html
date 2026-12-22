@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Eva y Juan Pedro salvan la Navidad</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Un cuento de Navidad animado, con música y páginas que se pasan con el dedo.">
+<meta property="og:title" content="Eva y Juan Pedro salvan la Navidad">
+<meta property="og:description" content="Un cuento de Navidad animado, con música y páginas que se pasan con el dedo.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://damianj7714-crypto.github.io/juanpedro-eva/cuento/">
+<meta property="og:image" content="https://damianj7714-crypto.github.io/juanpedro-eva/cuento/vista-previa.jpg">
+<meta name="theme-color" content="#16305f">
+<link rel="icon" href="../icon-192.png">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&display=swap">
+<style>
+/* Una sola paleta de noche navideña: es la del cuento, en ambos temas */
+:root{color-scheme:dark;--noche:#16305f;--cielo:#2c539a;--luna:#ffd34d;--crema:#fff7e6;--rojo:#c5362f;--w:min(94vw,calc((100dvh - 128px)*.7071),620px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;overflow:hidden;background:linear-gradient(var(--noche),var(--cielo) 78%,#6f86bb);color:var(--crema);font:500 17px/1.3 Fredoka,Verdana,sans-serif;touch-action:pan-x;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--luna);outline-offset:3px}
+.oculto{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#nieve{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+</style>
+</head>
+<body>
+<style>
+main{position:relative;z-index:1;height:100dvh;display:grid;grid-template-rows:1fr auto;justify-items:center;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#mesa{align-self:center;position:relative;width:var(--w);aspect-ratio:1080/1527;perspective:calc(var(--w)*3.2);perspective-origin:50% 45%}
+.pag{position:absolute;inset:0;border-radius:3px 9px 9px 3px;background:var(--crema) center/100% 100%;box-shadow:0 14px 34px #0007}
+#abajo::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(90deg,#0009,#0002 55%,#0000);opacity:var(--sombra,0)}
+#hoja{position:absolute;inset:0;transform-style:preserve-3d;display:none}
+.tira{position:absolute;top:0;left:100%;height:100%;transform-origin:0 50%;transform-style:preserve-3d}
+#hoja>.tira{left:0}
+.cara{position:absolute;inset:0 -1.4px 0 0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background-repeat:no-repeat}
+.cara.rev{background:#f3e7cc;transform:rotateY(180deg)}
+.cara::after{content:"";position:absolute;inset:0;background:#2a1408;opacity:var(--o,0)}
+.chispa{position:absolute;width:26px;height:26px;margin:-13px;pointer-events:none;background:var(--luna);clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);animation:vuela .95s ease-out forwards}
+@keyframes vuela{from{transform:scale(.3)}40%{opacity:1}to{transform:translate(var(--x),var(--y)) rotate(160deg) scale(.9);opacity:0}}
+</style>
+<main>
+  <div id="mesa" role="group" aria-label="Libro">
+    <div class="pag" id="abajo"></div>
+    <div class="pag" id="arriba" role="img"></div>
+    <div id="hoja" aria-hidden="true"></div>
+  </div>
+
+  <style>
+  nav{display:flex;align-items:center;justify-content:center;gap:12px;width:min(100%,560px);padding:8px 14px 14px;position:relative;z-index:6}
+  nav button{width:56px;height:56px;border-radius:50%;background:#0f244bcc;display:grid;place-items:center;flex:none}
+  nav button svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+  nav .ir{background:var(--rojo);width:66px;height:66px}
+  nav button:disabled{opacity:.3}
+  nav [aria-pressed=true]{background:var(--luna);color:#2a1a08}
+  #cual{min-width:58px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+  </style>
+  <nav aria-label="Controles del cuento">
+    <button id="musica" aria-pressed="true" aria-label="Música"><svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v11"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="15" r="2.5"/></svg></button>
+    <button id="antes" class="ir" aria-label="Página anterior"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <span id="cual" aria-hidden="true"></span>
+    <button id="sigue" class="ir" aria-label="Página siguiente"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+    <button id="solo" aria-pressed="false" aria-label="Pasar las páginas solo"><svg viewBox="0 0 24 24"><path id="icosolo" d="M8 5l11 7-11 7z"/></svg></button>
+  </nav>
+</main>
+<p class="oculto" id="lee" aria-live="polite"></p>
+
+<style>
+#inicio{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:12px;padding:24px 22px calc(34px + env(safe-area-inset-bottom));background:linear-gradient(#0b1c3d00 35%,#0b1c3de6 78%);transition:opacity .5s}
+#inicio.fuera{opacity:0;pointer-events:none}
+#inicio button{width:min(100%,360px);min-height:60px;border-radius:30px;font-size:20px;font-weight:700;padding:10px 20px}
+#leer{background:var(--luna);color:#2a1a08}
+#video{background:var(--rojo)}
+#inicio p{margin:2px 0 0;font-size:15px;text-align:center}
+</style>
+<div id="inicio">
+  <button id="leer">Leer el cuento</button>
+  <button id="video">Ver como video</button>
+  <p>Subí el volumen para escuchar la música</p>
+</div>
+<canvas id="nieve" aria-hidden="true"></canvas>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const PAGS=[
+ ['tapa','Eva y Juan Pedro salvan la Navidad'],
+ ['porta','Este libro es de Eva y Juan Pedro'],
+ ['p1','Era Nochebuena. Eva, de 5 años, hacía piruetas. Juan Pedro, de 7, leía un libro. ¡Qué nervios!'],
+ ['p2','De pronto se oyó un ruido: ¡cataplúm! Algo cayó en el patio. ¿De quién eran esas botas?','cataplum'],
+ ['p3','—¡Ay, ay, ay! —dijo Papá Noel—. Perdí mi estrella mágica. Sin ella, el trineo no vuela. —¡Nosotros te ayudamos!'],
+ ['p4','Juan Pedro miró el pasto y pensó. —¡Esos brillitos son pistas! Eva las siguió haciendo medialunas.','toque'],
+ ['p5','La estrella estaba en el árbol. Juan Pedro pensó y pensó y dibujó un plan genial: —¡Eva, vos podés llegar!'],
+ ['p6','Juan Pedro sostuvo el aro. Eva corrió, tomó impulso y… ¡Hop! ¡Qué salto! ¡Atrapó la estrella!','estrella'],
+ ['p7','¡El trineo empezó a flotar! —¿Me ayudan a repartir los regalos? —dijo Papá Noel. —¡Sííííí!','cascabeles'],
+ ['p8','Volaron sobre casas, ríos y montañas. ¡Hasta la luna los saludó! ¡Jo, jo, jo!','cascabeles'],
+ ['v1','Cruzaron el mar a toda marcha. Una ballena los saludó con un chorro de agua. ¡Splash!','splash'],
+ ['v2','¡Qué frío hacía en la Antártida! Eva les enseñó a los pingüinos a hacer la medialuna. ¡Brrr! ¡Qué risa!','toque'],
+ ['v3','Una nube gigante tapó el camino. Juan Pedro buscó en el cielo y encontró la Cruz del Sur. —¡Es por allá!','estrella'],
+ ['v4','Aterrizaron en un techo. El gatito miró la chimenea y bajó primero. ¡Miau! ¡Allá vamos!','cascabeles'],
+ ['p9','Juan Pedro leía la lista. Eva dejaba los regalos en puntitas de pie. ¡Shhh! ¡Sin hacer ruido!'],
+ ['p10','Papá Noel dijo: —¡Juan Pedro y Eva, ustedes salvaron la Navidad! Fin.','estrella'],
+ ['contra','Eva es una gran gimnasta. Juan Pedro tiene ideas geniales. ¡Y Papá Noel necesita su ayuda! Una aventura mágica en la noche de Navidad. Navidad 2026.','cascabeles']];
+const url=i=>`url(${PAGS[i][0]}.jpg)`, ULT=PAGS.length-1, calma=matchMedia('(prefers-reduced-motion:reduce)').matches;
+PAGS.forEach(p=>{const im=new Image;im.src=p[0]+'.jpg';});
+
+/* --- sonido --- */
+const son={};
+for(const n of['musica','hoja','estrella','toque','cataplum','cascabeles','splash']){son[n]=new Audio(n+'.mp3');son[n].preload='auto';}
+son.musica.loop=true; son.musica.volume=.55;
+let conMusica=true;
+const suena=n=>{const a=son[n];if(!a)return;a.currentTime=0;a.play().catch(()=>{});};
+const musica=on=>{conMusica=on;$('musica').setAttribute('aria-pressed',on);on?son.musica.play().catch(()=>{}):son.musica.pause();};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)son.musica.pause();else if(conMusica&&empezo)son.musica.play().catch(()=>{});});
+
+/* --- hoja que se curva: tiras encadenadas en 3D --- */
+const NT=10,tiras=[];
+let padre=$('hoja');
+for(let i=0;i<NT;i++){
+  const t=document.createElement('div');t.className='tira';t.style.width=i?'100%':100/NT+'%';
+  t.innerHTML='<div class="cara"></div><div class="cara rev"></div>';
+  const c=t.firstChild;c.style.backgroundSize=NT*100+'% 100%';c.style.backgroundPosition=i/(NT-1)*100+'% 0';
+  padre.appendChild(t);tiras.push(t);padre=t;
+}
+/* t: 0 = hoja apoyada, 1 = hoja dada vuelta */
+const poner=t=>{
+  const cur=Math.sin(Math.PI*t), base=-180*t+cur*46, paso=-cur*62/NT;
+  let a=base;
+  tiras.forEach((el,i)=>{el.style.transform=`rotateY(${i?paso:base}deg)`;if(i)a+=paso;
+    el.firstChild.style.setProperty('--o',Math.min(.5,Math.abs(Math.sin(a*Math.PI/180))*.34));
+    el.children[1].style.setProperty('--o',Math.min(.4,Math.abs(Math.cos(a*Math.PI/180))*.12+.05));});
+  $('abajo').style.setProperty('--sombra',(1-t)*Math.min(1,t*8));
+};
+const cargar=(a,b)=>{ /* a: la que se mueve, b: la de abajo */
+  tiras.forEach(el=>el.firstChild.style.backgroundImage=url(a));
+  $('abajo').style.backgroundImage=url(b);$('hoja').style.display='block';$('arriba').style.visibility='hidden';
+};
+let act=0,mov=false,auto=false,reloj=0,empezo=false;
+const mostrar=(efecto)=>{
+  $('arriba').style.backgroundImage=url(act);$('arriba').style.visibility='';$('hoja').style.display='none';
+  $('arriba').setAttribute('aria-label',PAGS[act][1]);$('lee').textContent=PAGS[act][1];
+  $('antes').disabled=act===0;$('sigue').disabled=act===ULT;
+  $('cual').textContent=act<2?'':act===ULT?'FIN':`${act-1} / ${ULT-2}`;
+  if(efecto&&PAGS[act][2]){suena(PAGS[act][2]);if(/estrella|toque/.test(PAGS[act][2]))lluvia(.5,.35,14);}
+  programar();
+};
+const animar=(de,a,ms,fin)=>{const t0=performance.now();mov=true;
+  const f=n=>{const k=Math.min(1,(n-t0)/ms),e=k<.5?2*k*k:1-2*(1-k)*(1-k);poner(de+(a-de)*e);k<1?requestAnimationFrame(f):(mov=false,fin());};requestAnimationFrame(f);};
+const ir=d=>{
+  if(mov||act+d<0||act+d>ULT)return;
+  suena('hoja');const n=act+d;clearTimeout(reloj);
+  if(calma){act=n;mostrar(true);return;}
+  if(d>0){cargar(act,n);poner(0);animar(0,1,950,()=>{act=n;mostrar(true);});}
+  else{cargar(n,act);poner(1);animar(1,0,950,()=>{act=n;mostrar(true);});}
+};
+
+/* --- modo video --- */
+const programar=()=>{clearTimeout(reloj);if(!auto)return;
+  if(act===ULT){reloj=setTimeout(()=>ponerAuto(false),9000);return;}
+  reloj=setTimeout(()=>ir(1),act===0?4500:act===1?4000:10000);};
+const ponerAuto=v=>{auto=v;$('solo').setAttribute('aria-pressed',v);$('icosolo').setAttribute('d',v?'M8 5v14M16 5v14':'M8 5l11 7-11 7z');$('solo').setAttribute('aria-label',v?'Pausar':'Pasar las páginas solo');programar();};
+
+/* --- brillitos --- */
+const lluvia=(x,y,n)=>{if(calma)return;for(let i=0;i<n;i++){const s=document.createElement('i'),a=Math.random()*6.283,r=40+Math.random()*110;s.className='chispa';
+  s.style.cssText=`left:${x*100}%;top:${y*100}%;--x:${Math.cos(a)*r}px;--y:${Math.sin(a)*r}px;animation-delay:${Math.random()*.15}s`;$('mesa').appendChild(s);setTimeout(()=>s.remove(),1200);}};
+
+/* --- dedo: arrastrar da vuelta la hoja; tocar el borde pasa; tocar el dibujo hace magia --- */
+let g=null;const mesa=$('mesa');mesa.style.touchAction='none';
+mesa.addEventListener('pointerdown',e=>{if(mov||!empezo||!e.isPrimary)return;g={x:e.clientX,y:e.clientY,d:0,t:0,h:performance.now()};try{mesa.setPointerCapture(e.pointerId)}catch(_){}});
+mesa.addEventListener('pointermove',e=>{if(!g)return;const dx=e.clientX-g.x,w=mesa.clientWidth;
+  if(!g.d){if(Math.abs(dx)<9)return;const d=dx<0?1:-1;if(act+d<0||act+d>ULT)return;g.d=d;clearTimeout(reloj);suena('hoja');if(calma)return;d>0?cargar(act,act+1):cargar(act-1,act);}
+  g.t=Math.max(0,Math.min(1,(g.d>0?-dx:dx)/(w*1.05)));if(!calma)poner(g.d>0?g.t:1-g.t);});
+const soltar=e=>{if(!g)return;const q=g;g=null;const b=mesa.getBoundingClientRect(),x=(q.x-b.left)/b.width,y=(q.y-b.top)/b.height;
+  if(!q.d){if(e.type==='pointercancel')return;if(x>.82)ir(1);else if(x<.18)ir(-1);else{suena('toque');lluvia(x,y,12);}return;}
+  const rapido=performance.now()-q.h<350&&q.t>.06,pasa=q.t>.32||rapido,de=q.d>0?q.t:1-q.t,a=q.d>0?(pasa?1:0):(pasa?0:1);
+  const fin=()=>{if(pasa)act+=q.d;mostrar(pasa);};
+  calma?fin():animar(de,a,Math.max(220,800*Math.abs(a-de)),fin);};
+mesa.addEventListener('pointerup',soltar);mesa.addEventListener('pointercancel',soltar);
+$('antes').onclick=()=>ir(-1);$('sigue').onclick=()=>ir(1);
+$('musica').onclick=()=>musica(!conMusica);
+$('solo').onclick=()=>{if(!auto&&act===ULT){act=0;ponerAuto(true);mostrar();}else ponerAuto(!auto);};
+addEventListener('keydown',e=>{if(!empezo)return;if(e.key==='ArrowRight')ir(1);if(e.key==='ArrowLeft')ir(-1);});
+const abrir=v=>{empezo=true;$('inicio').classList.add('fuera');setTimeout(()=>$('inicio').hidden=true,600);musica(true);suena('estrella');lluvia(.5,.2,18);if(v)ponerAuto(true);};
+$('leer').onclick=()=>abrir(false);$('video').onclick=()=>abrir(true);
+
+/* --- nieve --- */
+const cv=$('nieve'),cx=cv.getContext('2d');let cop=[];
+const medir=()=>{const r=Math.min(2,devicePixelRatio||1);cv.width=innerWidth*r;cv.height=innerHeight*r;cx.setTransform(r,0,0,r,0,0);
+  cop=Array.from({length:Math.min(70,innerWidth/9|0)},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:1+Math.random()*2.4,v:14+Math.random()*26,f:Math.random()*6}));};
+addEventListener('resize',medir);medir();let ant=0;
+const nevar=n=>{const dt=Math.min(.05,(n-ant)/1000);ant=n;cx.clearRect(0,0,innerWidth,innerHeight);cx.fillStyle='#fff';
+  for(const c of cop){c.y+=c.v*dt;if(c.y>innerHeight+5){c.y=-5;c.x=Math.random()*innerWidth;}cx.globalAlpha=.35+c.r*.14;cx.beginPath();cx.arc(c.x+Math.sin(n/1400+c.f)*12,c.y,c.r,0,7);cx.fill();}
+  if(!calma)requestAnimationFrame(nevar);};
+requestAnimationFrame(nevar);
+mostrar();
+/* para grabar el video */
+window.libro={cargar,poner,fijar:i=>{act=i;mostrar();}};
+}
+</script>
+</body>
+</html>
